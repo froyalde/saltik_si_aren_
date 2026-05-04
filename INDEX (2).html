@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Haerin Archive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:system-ui,-apple-system,sans-serif;
+}
+
+body{
+  background:#07070c;
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* HERO */
+.hero{
+  height:100vh;
+  background:url('haerin_bg.jpg') center/cover no-repeat;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+}
+
+.hero::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+}
+
+.hero h1,.hero p{
+  position:relative;
+  z-index:2;
+}
+
+.hero h1{font-size:3rem;}
+
+/* =========================
+   MOMENTS
+========================= */
+
+section{
+  padding:90px 10%;
+}
+
+h2{
+  margin-bottom:20px;
+  opacity:.9;
+}
+
+/* gallery */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+}
+
+.gallery img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:12px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.gallery img:hover{
+  transform:scale(1.04);
+}
+
+/* =========================
+   POLAROID VIEW
+========================= */
+
+.polaroid{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(18px);
+  z-index:3000;
+}
+
+.polaroidBox{
+  display:flex;
+  gap:30px;
+  align-items:center;
+}
+
+.polaroidBox img{
+  width:360px;
+  border-radius:12px;
+}
+
+.polaroidBox p{
+  max-width:300px;
+  opacity:.85;
+}
+
+/* =========================
+   🧸 THINGS THAT HAERIN LOVED (BIG FLOATING, NOT BOXED)
+========================= */
+
+.thingsWrap{
+  display:flex;
+  flex-wrap:wrap;
+  gap:60px;
+  justify-content:center;
+  align-items:center;
+  margin-top:40px;
+}
+
+.thing{
+  text-align:center;
+  transform:scale(1.4);
+  transition:.3s;
+}
+
+.thing:hover{
+  transform:scale(1.6);
+}
+
+.thing img{
+  width:90px;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,0.6));
+}
+
+.thing p{
+  margin-top:8px;
+  font-size:14px;
+  opacity:.8;
+}
+
+/* =========================
+   JOURNAL WALL (MESSAGES BACK)
+========================= */
+
+#wall{
+  position:relative;
+  min-height:500px;
+}
+
+.note{
+  position:absolute;
+  width:200px;
+  min-height:140px;
+  background:#f5e27a;
+  color:#111;
+  padding:12px;
+  border-radius:10px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.5);
+  cursor:grab;
+}
+
+.note::before{
+  content:'';
+  position:absolute;
+  top:-6px;
+  left:50%;
+  width:10px;
+  height:10px;
+  background:#d33;
+  border-radius:50%;
+  transform:translateX(-50%);
+}
+
+/* input */
+.inputBox{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+input{
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #222;
+  background:#111;
+  color:#fff;
+}
+
+button{
+  padding:12px 16px;
+  border:none;
+  border-radius:12px;
+  background:#fff;
+  color:#000;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<section class="hero">
+<h1>Haerin</h1>
+<p>Cinematic Memory Archive</p>
+</section>
+
+<!-- MOMENTS -->
+<section>
+<h2>Moments</h2>
+
+<div class="gallery" id="gallery"></div>
+</section>
+
+<!-- POLAROID -->
+<div class="polaroid" id="polaroid">
+<div class="polaroidBox">
+<img id="pimg">
+<p id="ptext"></p>
+</div>
+</div>
+
+<!-- 🧸 THINGS (BIG FLOATING, NOT BOXED) -->
+<section>
+<h2>Things That Haerin Loved</h2>
+
+<div class="thingsWrap">
+
+<div class="thing">
+<img src="earphones.png">
+<p>Music</p>
+</div>
+
+<div class="thing">
+<img src="book.png">
+<p>Books</p>
+</div>
+
+<div class="thing">
+<img src="toy.png">
+<p>Soft Comfort</p>
+</div>
+
+<div class="thing">
+<img src="journal.png">
+<p>Private Thoughts</p>
+</div>
+
+</div>
+</section>
+
+<!-- 💬 JOURNAL -->
+<section>
+<h2>Messages Journal</h2>
+
+<div class="inputBox">
+<input id="msg" placeholder="Write a memory...">
+<button onclick="addNote()">Send</button>
+</div>
+
+<div id="wall"></div>
+</section>
+
+<script>
+
+/* MOMENTS */
+const data=[
+{img:"hae1.jpg",text:"A quiet frame that stays."},
+{img:"hae2.jpg",text:"Soft silence in motion."},
+{img:"hae3.jpg",text:"Something unspoken remains."}
+];
+
+const gallery=document.getElementById("gallery");
+const polaroid=document.getElementById("polaroid");
+const pimg=document.getElementById("pimg");
+const ptext=document.getElementById("ptext");
+
+function render(){
+gallery.innerHTML="";
+data.forEach(d=>{
+let img=document.createElement("img");
+img.src=d.img;
+
+img.onclick=()=>{
+polaroid.style.display="flex";
+pimg.src=d.img;
+ptext.innerText=d.text;
+};
+
+gallery.appendChild(img);
+});
+}
+render();
+
+polaroid.onclick=()=>polaroid.style.display="none";
+
+/* JOURNAL NOTES */
+const wall=document.getElementById("wall");
+
+function addNote(){
+let val=document.getElementById("msg").value;
+if(!val)return;
+
+let note=document.createElement("div");
+note.className="note";
+note.innerText=val;
+
+note.style.left=Math.random()*400+"px";
+note.style.top=Math.random()*250+"px";
+
+/* drag */
+let isDown=false,ox,oy;
+
+note.onmousedown=(e)=>{
+isDown=true;
+ox=e.clientX-note.offsetLeft;
+oy=e.clientY-note.offsetTop;
+note.style.zIndex=999;
+};
+
+document.onmousemove=(e)=>{
+if(!isDown)return;
+note.style.left=(e.clientX-ox)+"px";
+note.style.top=(e.clientY-oy)+"px";
+};
+
+document.onmouseup=()=>isDown=false;
+
+wall.appendChild(note);
+document.getElementById("msg").value="";
+}
+
+</script>
+
+</body>
+</html>
